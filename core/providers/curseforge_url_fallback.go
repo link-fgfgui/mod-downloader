@@ -7,6 +7,7 @@ package providers
 
 import (
 	"net/url"
+	"strconv"
 	"strings"
 )
 
@@ -20,10 +21,9 @@ func CurseForgeDownloadURL(fileID, fileName string) string {
 	if len(fileID) <= 4 || fileName == "" {
 		return ""
 	}
-	for _, r := range fileID {
-		if r < '0' || r > '9' {
-			return ""
-		}
+	id, err := strconv.ParseUint(fileID, 10, 64)
+	if err != nil {
+		return ""
 	}
-	return "https://edge.forgecdn.net/files/" + fileID[:4] + "/" + fileID[4:] + "/" + url.PathEscape(fileName)
+	return "https://edge.forgecdn.net/files/" + strconv.FormatUint(id/1000, 10) + "/" + strconv.FormatUint(id%1000, 10) + "/" + url.PathEscape(fileName)
 }

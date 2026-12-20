@@ -39,9 +39,12 @@ func TestCurseForgeDownloadURL(t *testing.T) {
 		file string
 		want string
 	}{
-		{name: "standard", id: "12345678", file: "example.jar", want: "https://edge.forgecdn.net/files/1234/5678/example.jar"},
-		{name: "escaped filename", id: "12345678", file: "example mod.jar", want: "https://edge.forgecdn.net/files/1234/5678/example%20mod.jar"},
+		{name: "standard 7 digit", id: "1234567", file: "example.jar", want: "https://edge.forgecdn.net/files/1234/567/example.jar"},
+		{name: "standard 8 digit", id: "10182866", file: "example.jar", want: "https://edge.forgecdn.net/files/10182/866/example.jar"},
+		{name: "remainder leading zeros", id: "1234005", file: "example.jar", want: "https://edge.forgecdn.net/files/1234/5/example.jar"},
+		{name: "escaped filename", id: "12345678", file: "example mod.jar", want: "https://edge.forgecdn.net/files/12345/678/example%20mod.jar"},
 		{name: "invalid id", id: "12ab5678", file: "example.jar"},
+		{name: "signed id", id: "+1234567", file: "example.jar"},
 		{name: "short id", id: "1234", file: "example.jar"},
 		{name: "missing filename", id: "12345678"},
 	}
@@ -98,7 +101,7 @@ func TestEffectiveDownloadURLCurseForgeFallbackMode(t *testing.T) {
 	version := models.ModVersion{Platform: "CurseForge", ID: "12345678", FileName: "example.jar"}
 	got := EffectiveDownloadURL(version)
 	if curseForgeCDNFallbackEnabled {
-		want := "https://edge.forgecdn.net/files/1234/5678/example.jar"
+		want := "https://edge.forgecdn.net/files/12345/678/example.jar"
 		if got != want {
 			t.Fatalf("EffectiveDownloadURL() = %q, want %q", got, want)
 		}
